@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import im.angry.easyeuicc.R
+import im.angry.openeuicc.keeper.KeeperRecordsActivity
 
 class UnprivilegedNoEuiccPlaceholderFragment : Fragment() {
     override fun onCreateView(
@@ -22,6 +23,10 @@ class UnprivilegedNoEuiccPlaceholderFragment : Fragment() {
 
         view.findViewById<View>(R.id.compatibility_check).setOnClickListener {
             startActivity(Intent(requireContext(), QuickCompatibilityActivity::class.java))
+        }
+
+        view.findViewById<View>(R.id.keeper_records).setOnClickListener {
+            startActivity(Intent(requireContext(), KeeperRecordsActivity::class.java))
         }
 
         return view

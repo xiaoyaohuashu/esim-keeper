@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keeper_records" translatable="false">保号记录</string>
+
+    <!-- Panel -->
+    <string name="keeper_set_up" translatable="false">设置号码与到期日</string>
+    <string name="keeper_error" translatable="false">保号记录读取失败，点此处理</string>
+    <string name="keeper_no_phone" translatable="false">未填号码</string>
+    <string name="keeper_expiry_cycle" translatable="false">· %d 天周期</string>
+    <string name="keeper_expiry_date" translatable="false">(%s)</string>
+    <string name="keeper_cycle_days" translatable="false">%d 天周期</string>
+    <string name="keeper_no_expiry" translatable="false">未设置到期</string>
+    <string name="keeper_remaining" translatable="false">剩余 %d 天</string>
+    <string name="keeper_today" translatable="false">今天到期</string>
+    <string name="keeper_expired" translatable="false">已过期 %d 天</string>
+    <string name="keeper_renew" translatable="false">已续期</string>
+    <string name="keeper_renew_message" translatable="false">%1$s\n\n到期日 %2$s → %3$s\n\n这里只更新记录，充值或使用仍需自己完成。</string>
+
+    <string name="keeper_free_space" translatable="false">剩余容量约 %d KB（由卡提供，仅供参考）</string>
+    <string name="keeper_free_space_unknown" translatable="false">剩余容量：这张卡没有提供</string>
+    <string name="keeper_add_esim" translatable="false">添加 eSIM</string>
+    <string name="keeper_more" translatable="false">更多</string>
+    <string name="keeper_copy_iccid" translatable="false">复制 ICCID</string>
+
+    <!-- Switch -->
+    <string name="keeper_switch_is_on" translatable="false">“%s”的开关，已启用</string>
+    <string name="keeper_switch_is_off" translatable="false">“%s”的开关，已禁用</string>
+    <string name="keeper_switch_on_title" translatable="false">切换到“%s”？</string>
+    <string name="keeper_switch_on" translatable="false">切换最长约 30 秒，期间这张卡不能打电话、上网。</string>
+    <string name="keeper_switch_on_replacing" translatable="false">正在使用的“%s”会停用。切换最长约 30 秒，期间这张卡不能打电话、上网。</string>
+    <string name="keeper_switch_off_title" translatable="false">停用“%s”？</string>
+    <string name="keeper_switch_off" translatable="false">停用后这个芯片没有启用的 eSIM，插在手机里的卡可能因此读不出来。</string>
+    <string name="keeper_switch_refused_title" translatable="false">不能直接停用</string>
+    <string name="keeper_switch_refused" translatable="false">停用正在使用的 eSIM，手机可能读不出这张卡。要换用另一个，请打开它的开关。</string>
+    <string name="keeper_busy" translatable="false">正在刷新，请稍后再试</string>
+
+    <!-- Edit -->
+    <string name="keeper_save" translatable="false">保存</string>
+    <string name="keeper_name" translatable="false">名称</string>
+    <string name="keeper_phone" translatable="false">手机号码</string>
+    <string name="keeper_iccid" translatable="false">ICCID（18–20 位数字）</string>
+    <string name="keeper_cycle" translatable="false">周期天数</string>
+    <string name="keeper_expiry_hint" translatable="false">到期日（年月日）</string>
+    <string name="keeper_expiry_example" translatable="false">例如 20261231</string>
+    <string name="keeper_expiry_typed" translatable="false">%1$d年%2$d月%3$d日</string>
+    <string name="keeper_expiry_invalid" translatable="false">日期不对，例如 20261231</string>
+    <string name="keeper_method_top_up" translatable="false">充值保号</string>
+    <string name="keeper_method_usage" translatable="false">消费保号</string>
+    <string name="keeper_reminder_note" translatable="false">到期前 7、3、1 天中午 12 点，由手机日历提醒</string>
+    <string name="keeper_protect" translatable="false">防误删（隐藏“删除 eSIM”）</string>
+    <string name="keeper_unprotect_confirm" translatable="false">关闭后，这个 eSIM 的菜单里会出现“删除”。删掉的 eSIM 如果没有原来的二维码，可能无法恢复。确定关闭吗？</string>
+    <string name="keeper_delete_record" translatable="false">删除记录</string>
+    <string name="keeper_delete_record_confirm" translatable="false">只删除本 App 里的记录和提醒，不会删除 eSIM。</string>
+
+    <!-- Records -->
+    <string name="keeper_iccid_tail" translatable="false">ICCID 尾号 %s</string>
+    <string name="keeper_empty" translatable="false">还没有记录。点右上角菜单里的“新增”，或者在 eSIM 列表里点“设置号码与到期日”。</string>
+    <string name="keeper_error_long" translatable="false">保号记录读取失败，原数据没有被改动。可以从右上角菜单用备份文件恢复。</string>
+    <string name="keeper_calendar_on" translatable="false">日历提醒：已开启</string>
+    <string name="keeper_calendar_off" translatable="false">日历提醒：未开启</string>
+    <string name="keeper_calendar_pending" translatable="false">日历提醒：待写入</string>
+    <string name="keeper_add" translatable="false">新增</string>
+    <string name="keeper_calendar_enable" translatable="false">开启日历提醒</string>
+    <string name="keeper_calendar_disable" translatable="false">关闭日历提醒</string>
+    <string name="keeper_calendar_disable_confirm" translatable="false">会删除手机日历里的“eSIM 到期提醒”，到期前不再提醒。记录不受影响。</string>
+    <string name="keeper_calendar_denied" translatable="false">没有日历权限，无法提醒。请在系统设置里允许本 App 使用日历。</string>
+    <string name="keeper_open_settings" translatable="false">去设置</string>
+    <string name="keeper_export" translatable="false">导出备份</string>
+    <string name="keeper_export_note" translatable="false">备份文件里有手机号码和 ICCID 的明文，请自己保管，不要发给别人。</string>
+    <string name="keeper_import" translatable="false">导入备份</string>
+    <string name="keeper_restore" translatable="false">从备份恢复（覆盖损坏数据）</string>
+    <string name="keeper_import_confirm" translatable="false">新增 %1$d 条，覆盖 %2$d 条。确定导入吗？</string>
+    <string name="keeper_restore_confirm" translatable="false">将用备份里的 %d 条记录替换已损坏的数据，无法撤销。确定恢复吗？</string>
+
+    <!-- Toast -->
+    <string name="keeper_saved" translatable="false">已保存</string>
+    <string name="keeper_saved_calendar_off" translatable="false">已保存，日历提醒未开启</string>
+    <string name="keeper_saved_calendar_failed" translatable="false">已保存，日历写入失败，下次打开会重试</string>
+    <string name="keeper_exported" translatable="false">已导出</string>
+    <string name="keeper_failed" translatable="false">操作失败，请重试</string>
+    <string name="keeper_file_too_large" translatable="false">文件太大，不是本 App 的备份文件</string>
+</resources>

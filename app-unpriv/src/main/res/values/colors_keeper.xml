@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="keeper_text">#050507</color>
+    <color name="keeper_ok">#1B7F3B</color>
+    <color name="keeper_enabled_bg">#DDF3E4</color>
+</resources>

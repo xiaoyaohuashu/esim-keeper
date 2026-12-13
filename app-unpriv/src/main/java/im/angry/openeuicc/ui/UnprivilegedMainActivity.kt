@@ -7,10 +7,17 @@ import android.view.MenuItem
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.graphics.drawable.toBitmap
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.tabs.TabLayout
 import im.angry.easyeuicc.R
+import im.angry.openeuicc.keeper.KeeperRecordsActivity
+import im.angry.openeuicc.keeper.emboldenTabs
+import im.angry.openeuicc.keeper.keeperRepository
 import im.angry.openeuicc.util.*
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import im.angry.openeuicc.common.R as CommonR
 
 class UnprivilegedMainActivity : MainActivity(), UnprivilegedEuiccContextMarker {
     private val stk by lazy {
@@ -19,9 +26,15 @@ class UnprivilegedMainActivity : MainActivity(), UnprivilegedEuiccContextMarker 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requireViewById<TabLayout>(CommonR.id.main_tabs).emboldenTabs()
         if (runBlocking { !preferenceRepository.skipQuickCompatibilityFlow.first() }) {
             startActivity(Intent(this, QuickCompatibilityActivity::class.java))
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        lifecycleScope.launch { keeperRepository.syncIfNeeded() }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -34,6 +47,11 @@ class UnprivilegedMainActivity : MainActivity(), UnprivilegedEuiccContextMarker 
         when (item.itemId) {
             R.id.compatibility_check -> {
                 startActivity(Intent(this, QuickCompatibilityActivity::class.java))
+                true
+            }
+
+            R.id.keeper_records -> {
+                startActivity(Intent(this, KeeperRecordsActivity::class.java))
                 true
             }
 

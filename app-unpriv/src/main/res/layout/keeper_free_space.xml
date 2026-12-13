@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The space below keeps the button from covering the last card -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginTop="3dp"
+    android:layout_marginBottom="80dp"
+    android:background="@drawable/keeper_note"
+    android:drawablePadding="8dp"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="10dp"
+    android:textColor="@color/keeper_text"
+    android:textFontWeight="500"
+    android:textSize="14sp"
+    app:drawableStartCompat="@drawable/ic_keeper_info" />

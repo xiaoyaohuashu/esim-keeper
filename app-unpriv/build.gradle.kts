@@ -4,7 +4,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
-    id("im.angry.openeuicc.build.versioning")
     id("im.angry.openeuicc.build.signing")
     id("im.angry.openeuicc.build.tokenized-version")
 }
@@ -19,7 +18,9 @@ configure<ApplicationExtension> {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "im.angry.easyeuicc"
+        applicationId = "im.angry.esimkeeper"
+        versionCode = 20
+        versionName = "0.6.6"
         minSdk = 28
         targetSdk = 37
 
@@ -35,15 +36,18 @@ configure<ApplicationExtension> {
         }
     }
 
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
+
     buildFeatures {
         buildConfig = true
         resValues = true
     }
 
     buildTypes {
-        defaultConfig {
-            versionNameSuffix = "-unpriv"
-        }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -59,5 +63,7 @@ kotlin {
 
 dependencies {
     implementation(project(":app-common"))
+    implementation(libs.libphonenumber)
     testImplementation(libs.junit4)
+    testImplementation(libs.robolectric)
 }

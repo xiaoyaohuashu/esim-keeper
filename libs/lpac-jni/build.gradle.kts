@@ -9,7 +9,7 @@ plugins {
 configure<LibraryExtension> {
     namespace = "net.typeblog.lpac_jni"
     compileSdk = 37
-    ndkVersion = "30.0.16248370" // from https://developer.android.com/ndk/downloads
+    ndkVersion = "29.0.14206865" // local: installed NDK
 
     defaultConfig {
         minSdk = 27

@@ -1,6 +1,7 @@
 package im.angry.openeuicc.di
 
 import android.content.Context
+import im.angry.openeuicc.keeper.KeeperRepository
 import im.angry.openeuicc.util.*
 
 class UnprivilegedAppContainer(context: Context) : DefaultAppContainer(context) {
@@ -14,5 +15,9 @@ class UnprivilegedAppContainer(context: Context) : DefaultAppContainer(context) 
 
     override val preferenceRepository by lazy {
         UnprivilegedPreferenceRepository(context)
+    }
+
+    val keeperRepository by lazy {
+        KeeperRepository(context)
     }
 }

@@ -1,172 +1,54 @@
-<img src="https://gitea.angry.im/PeterCxy/OpenEUICC/media/branch/master/art/OpenEUICCBG.svg" width="512" height="300">
+# eSIM 管家（eSIM Keeper）
 
-A fully free and open-source Local Profile Assistant implementation for Android devices.
+管理可插拔 eSIM 卡（eUICC）的 Android App，基于 [EasyEUICC / OpenEUICC](https://gitea.angry.im/PeterCxy/OpenEUICC) 修改。在原来的 eSIM 管理功能上，加了号码、保号到期日和日历提醒。
 
-__Google is threatening to lock down the Android platform in 2026. OpenEUICC and EasyEUICC, as Free Software projects,
-will never accept Google's proposed third-party developer verification flow. Join us in Keeping Android Open
-at <https://keepandroidopen.org/>.__
+这是个人自用的非官方修改版，与 OpenEUICC 项目及任何运营商无关。遇到问题请不要反馈给上游。
 
-There are two variants of this project, OpenEUICC and [EasyEUICC](https://easyeuicc.org):
+## 比原版多了什么
 
-|                               |            OpenEUICC            |      EasyEUICC      |
-|:------------------------------|:-------------------------------:|:-------------------:|
-| Privileged                    | Must be installed as system app |         No          |
-| Internal eSIM                 |            Supported            |     Unsupported     |
-| External eSIM [^1]            |            Supported            |      Supported      |
-| USB Readers                   |            Supported            |      Supported      |
-| Requires allowlisting by eSIM |               No                |  Yes -- except USB  |
-| System Integration            |          Partial [^2]           |         No          |
-| Minimum Android Version       |      Android 11 or higher       | Android 9 or higher |
+- 列表卡片直接显示运营商图标、国家、手机号码、剩余天数和到期日
+- 保号记录：记录号码、周期、到期日和保号方式（充值 / 消费），续期后一键更新
+- 到期前 7、3、1 天中午 12 点，由手机日历提醒
+- 防误删：开启保护的 eSIM 不显示“删除”
+- 防误停：不能直接停用正在使用的 eSIM，避免手机读不出卡
+- 记录可以导出、导入（备份文件里有明文号码，请自己保管）
 
-[^1]: Also known as "Removable eSIM"
-[^2]: Carrier Partner API unimplemented yet
+新增界面只有简体中文。
 
-Some side notes:
+## 使用条件
 
-1. When privileged, OpenEUICC supports any eUICC chip that implements the [SGP.22] standard, internal or external.
-   However, there is **no guarantee** that external (removable) eSIMs actually follow the standard.
-   Please **DO NOT** submit bug reports for non-functioning removable eSIMs.
-   They are **NOT** officially supported unless they also support / are supported by EasyEUICC, the unprivileged
-   variant.
-2. Both variants support accessing eUICC chips through USB CCID readers,
-   regardless of whether the chip contains the correct ARA-M hash to allow for unprivileged access.
-   However, only `T=0` readers that use the standard [USB CCID protocol][usb-ccid] are supported.
-3. Prebuilt release-mode EasyEUICC apks can be downloaded [here][releases].
-   For OpenEUICC, no official release is currently provided and only debug mode APKs and Magisk modules can be found in
-   the [CI page][actions].
-4. For removable eSIM chip vendors: to have your chip supported by official builds of EasyEUICC when inserted,
-   include the ARA-M hash `2A2FA878BC7C3354C2CF82935A5945A3EDAE4AFA`.
+- Android 9 或更高版本
+- 可插拔的 eSIM 卡，并且卡的 ARA-M 里要有**你自己签名证书**的 SHA-1，否则 App 读不到卡。USB 读卡器不受这个限制
+- 不能管理手机内置的 eSIM
 
-[sgp.22]: https://www.gsma.com/solutions-and-impact/technologies/esim/gsma_resources/sgp-22-v2-2-2/ "SGP.22 v2.2.2"
+## 自己编译
 
-[usb-ccid]: https://en.wikipedia.org/wiki/CCID_%28protocol%29 "USB CCID Protocol"
+本仓库不提供安装包和签名密钥。
 
-[releases]: https://gitea.angry.im/PeterCxy/OpenEUICC/releases "EasyEUICC Releases"
+1. 连同子模块一起克隆：
 
-[actions]: https://gitea.angry.im/PeterCxy/OpenEUICC/actions "OpenEUICC Actions"
+   ```bash
+   git clone --recurse-submodules https://github.com/xiaoyaohuashu/esim-keeper.git
+   ```
 
-**This project is Free Software licensed under GNU GPL v3, WITHOUT the "or later" clause.**
-Any modification and derivative work **MUST** be released under the SAME license, which means, at the very least, that
-the source code **MUST** be available upon request.
+2. 准备 JDK 21、Android SDK 37 和 NDK 29.0.14206865。
+3. 在根目录创建 `keystore.properties`，格式见 [README-OpenEUICC.md](README-OpenEUICC.md) 的 Building (Gradle) 一节。这个文件和密钥不要提交。
+4. 编译：
 
-**If you are releasing a modification of this app, you are kindly asked to make changes to at least the app name and
-package name.**
+   ```bash
+   ./gradlew :app-unpriv:assembleRelease
+   ```
 
-# Building (Gradle)
+   安装包在 `app-unpriv/build/outputs/apk/release/`。
 
-Make sure you have all submodules cloned and updated by running
+## 说明
 
-```shell
-git submodule update --init
-```
+- 主要改动在 `app-unpriv` 的 `keeper` 包和界面资源，从 2026-12-13 开始修改，完整差异见提交记录。
+- 新增代码由 AI（Claude）协助编写。
+- 删除 eSIM 后可能无法恢复，请谨慎操作。本软件不提供任何担保。
 
-A file `keystore.properties` is required in the root directory. Template:
+## 许可
 
-```ini
-storeType=JKS
-storeFile=/path/to/android/keystore.jks
-storePassword=my-store-password
-keyPassword=my-password
-keyAlias=my-key
-unprivKeyPassword=my-unpriv-password
-unprivKeyAlias=my-unpriv-key
-```
+与上游相同：GNU GPL v3（不含“或更高版本”），见 [LICENSE](LICENSE)。`libs/lpac-jni` 和 `art/` 的许可见 [README-OpenEUICC.md](README-OpenEUICC.md)。
 
-Note that you must have a Java-compatible keystore generated first.
-
-To build the privileged OpenEUICC:
-
-```shell
-./gradlew :app:assembleRelease
-```
-
-For EasyEUICC:
-
-```shell
-./gradlew :app-unpriv:assembleRelease
-```
-
-# Building (AOSP)
-
-There are two ways to include OpenEUICC in your AOSP-based system image:
-
-1. Include this project and its [dependencies](https://gitea.angry.im/PeterCxy/android_prebuilts_openeuicc-deps) inside
-   the AOSP tree.
-
-- If inclusion in `manifest.xml` is required, remember to set the `sync-s` option to clone submodules.
-- The module name is `OpenEUICC`. You can include it in `PRODUCT_PACKAGES`, or simply build it standalone using `mm`.
-- Compilation of this project is **only** tested against the latest AOSP release version. The app itself should be
-  compatible with older AOSP versions, but the source may not compile against an older AOSP source tree.
-
-2. If compilation against AOSP source tree is not possible, consider [building with gradle](#building-gradle) and import
-   the apk as a prebuilt.
-
-- No official `Android.bp` is provided for this case but it should be straightforward to write.
-- You might want to include [`privapp_whitelist_im.angry.openeuicc.xml`] as well.
-
-[`privapp_whitelist_im.angry.openeuicc.xml`]: privapp_whitelist_im.angry.openeuicc.xml "OpenEUICC Privapp Whitelist"
-
-# Documentation
-
-- [Deep Link](docs/DEEP-LINK.md) - Use the `lpa:` deep link to call {Open/Easy}EUICC from other apps.
-- [Magisk Module FAQ](docs/MAGISK.md) - Install, configure, and troubleshoot the OpenEUICC Magisk module.
-
-# FAQs
-
-- Q: Do you provide prebuilt binaries for OpenEUICC? \
-  A: Debug-mode APKs and Magisk modules are available continuously as an artifact of the [Actions] CI used by this
-  project. However, these debug-mode APKs are **not** intended for inclusion inside system images, nor are they
-  supported by the developer in any sense. If you are a custom ROM developer, either include the entire OpenEUICC
-  repository in your AOSP source tree, or generate an APK using `gradle` and import that as a prebuilt system app. Note
-  that you might want [`privapp_whitelist_im.angry.openeuicc.xml`] as well.
-
-- Q: Can EasyEUICC manage my phone's internal eSIM? \
-  A: No. For EasyEUICC to work, the eSIM chip MUST proactively grant access via its ARA-M field.
-
-- Q: Removable eSIMs? Are they a joke? \
-  A: No, even though the name "removable embedded SIM" can sound like an oxymoron. In fact, there can be many advantages
-  to these chips compared to fully embedded ones. For example, the ability to transfer eSIM profiles without carrier
-  support or approval, or the ability to use eSIM on devices that do not and may never get the support, such as Wi-Fi
-  hotspots.
-
-# Copyright
-
-Everything except `libs/lpac-jni` and `art/`:
-
-```
-Copyright 2022-2026 OpenEUICC contributors
-
-This program is free software; you can redistribute it and/or
-modify it under the terms of the GNU General Public License
-as published by the Free Software Foundation, version 3.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software
-Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
-```
-
-`libs/lpac-jni`:
-
-```
-Copyright (C) 2022-2026 OpenEUICC contributiors
-
-This library is free software; you can redistribute it and/or
-modify it under the terms of the GNU Lesser General Public
-License as published by the Free Software Foundation, version 2.1.
-
-This library is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-Lesser General Public License for more details.
-
-You should have received a copy of the GNU Lesser General Public
-License along with this library; if not, write to the Free Software
-Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
-```
-
-`art/`: Courtesy of [Aikoyori](https://github.com/Aikoyori), CC NC-SA 4.0.
+`app-unpriv/src/main/res/drawable-nodpi/` 里的运营商图标是各自公司的商标，只用来标识对应的运营商，不在 GPL 授权范围内。权利人如需移除，请提 issue。

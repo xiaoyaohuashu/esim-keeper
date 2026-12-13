@@ -28,7 +28,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import im.angry.openeuicc.common.R
 import im.angry.openeuicc.core.EuiccChannel
 import im.angry.openeuicc.service.EuiccChannelManagerService
@@ -58,11 +58,12 @@ open class EuiccManagementFragment : Fragment(), EuiccProfilesChangedListener,
     }
 
     private lateinit var swipeRefresh: SwipeRefreshLayout
-    private lateinit var fab: FloatingActionButton
+    private lateinit var fab: ExtendedFloatingActionButton
     private lateinit var profileList: RecyclerView
     private var logicalSlotId: Int = -1
     private lateinit var eid: String
-    private var enabledProfile: LocalProfileInfo? = null
+    protected var enabledProfile: LocalProfileInfo? = null
+        private set
 
     private val adapter = EuiccProfileAdapter()
 
@@ -288,6 +289,29 @@ open class EuiccManagementFragment : Fragment(), EuiccProfilesChangedListener,
         }
     }
 
+    /**
+     * We hide the disable option by default to avoid "bricking" some cards that won't get
+     * recognized again by the phone's modem. However, we don't have that worry if we are
+     * accessing it through a USB card reader, or when the user explicitly opted in
+     */
+    protected val canDisableActiveProfile: Boolean
+        get() = isUsb || disableSafeguardFlow.value
+
+    /** Returns false, without doing anything, if the menu of [profile] wouldn't allow it right now either. */
+    protected fun switchProfile(profile: LocalProfileInfo, enable: Boolean): Boolean {
+        if (!enable && !canDisableActiveProfile) return false
+        // Prevent users from doing multiple things at once
+        if (invalid || swipeRefresh.isRefreshing) return false
+
+        val enabled = adapter.profiles.enabled
+        if (enable && enabled != null && enabled.profileClass != profile.profileClass) {
+            Toast.makeText(requireContext(), R.string.toast_profile_enable_cross_class, Toast.LENGTH_LONG).show()
+        } else {
+            enableOrDisableProfile(profile.iccid, enable)
+        }
+        return true
+    }
+
     protected open fun populatePopupWithProfileActions(
         popup: PopupMenu,
         profile: LocalProfileInfo
@@ -297,12 +321,12 @@ open class EuiccManagementFragment : Fragment(), EuiccProfilesChangedListener,
         popup.menu.findItem(R.id.enable).isVisible = false
         popup.menu.findItem(R.id.delete).isVisible = false
 
-        // We hide the disable option by default to avoid "bricking" some cards that won't get
-        // recognized again by the phone's modem. However, we don't have that worry if we are
-        // accessing it through a USB card reader, or when the user explicitly opted in
-        if (!isUsb && !disableSafeguardFlow.value) return
+        if (!canDisableActiveProfile) return
         popup.menu.findItem(R.id.disable).isVisible = true
     }
+
+    /** Allows subclasses to show additional content below a profile. [extra] is hidden by default. */
+    protected open fun onProfileRowBound(extra: ViewGroup, profile: LocalProfileInfo) {}
 
     sealed class ViewHolder(root: View) : RecyclerView.ViewHolder(root) {
         enum class Type(val value: Int) {
@@ -502,6 +526,7 @@ open class EuiccManagementFragment : Fragment(), EuiccProfilesChangedListener,
                     holder.setProfile(profiles[position])
                     holder.setEnabledProfile(profiles.enabled)
                     holder.setProfileSequenceNumber(position + 1)
+                    onProfileRowBound(holder.itemView.requireViewById(R.id.profile_extra), profiles[position])
                 }
 
                 is FooterViewHolder -> {

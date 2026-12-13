@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The default background is nearly white -->
+    <style name="Theme.Keeper" parent="Theme.OpenEUICC">
+        <item name="android:windowBackground">@drawable/keeper_page</item>
+    </style>
+
+    <!-- Replaces the style of the same name in app-common, where it has a background color -->
+    <style name="ToolbarTheme" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="titleTextAppearance">@style/KeeperTitleText</item>
+        <item name="titleTextColor">@color/keeper_text</item>
+    </style>
+
+    <style name="KeeperTitleText" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <style name="KeeperTabText" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textFontWeight">500</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+</resources>

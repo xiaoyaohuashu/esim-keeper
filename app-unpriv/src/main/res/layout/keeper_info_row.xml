@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Second line of a card. If there isn't enough space, the provider is shortened. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="30dp"
+    android:paddingHorizontal="12dp">
+
+    <TextView
+        android:id="@+id/keeper_logo"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:background="@drawable/keeper_logo"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:singleLine="true"
+        android:textColor="@android:color/white"
+        android:textSize="10dp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="SpUsage" />
+
+    <TextView
+        android:id="@+id/provider"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:ellipsize="end"
+        android:singleLine="true"
+        android:textColor="@color/keeper_text"
+        android:textFontWeight="500"
+        android:textSize="14sp"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/keeper_info_rest"
+        app:layout_constraintHorizontal_bias="0"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintStart_toEndOf="@id/keeper_logo"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_goneMarginStart="0dp" />
+
+    <LinearLayout
+        android:id="@+id/keeper_info_rest"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/provider"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <View
+            android:id="@+id/keeper_divider_1"
+            android:layout_width="1dp"
+            android:layout_height="12dp"
+            android:layout_marginHorizontal="6dp"
+            android:background="?attr/colorOutlineVariant" />
+
+        <TextView
+            android:id="@+id/keeper_primary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:drawablePadding="3dp"
+            android:gravity="center_vertical"
+            android:maxWidth="163dp"
+            android:singleLine="true"
+            android:textColor="@color/keeper_text"
+            android:textFontWeight="500"
+            android:textSize="14sp" />
+
+        <View
+            android:id="@+id/keeper_divider_2"
+            android:layout_width="1dp"
+            android:layout_height="12dp"
+            android:layout_marginHorizontal="6dp"
+            android:background="?attr/colorOutlineVariant" />
+
+        <TextView
+            android:id="@+id/keeper_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/keeper_state"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="1dp"
+            android:singleLine="true"
+            android:textColor="@color/keeper_state_text"
+            android:textFontWeight="500"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/profile_class"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:singleLine="true"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="11sp"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/keeper_add"
+        android:title="@string/keeper_add"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/keeper_calendar_toggle"
+        android:title="@string/keeper_calendar_enable"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/keeper_export"
+        android:title="@string/keeper_export"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/keeper_import"
+        android:title="@string/keeper_import"
+        app:showAsAction="never" />
+</menu>

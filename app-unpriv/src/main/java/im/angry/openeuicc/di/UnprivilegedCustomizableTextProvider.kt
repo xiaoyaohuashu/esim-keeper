@@ -23,12 +23,13 @@ class UnprivilegedCustomizableTextProvider(private val context: Context) : Defau
                 .build()
         }
 
+    // Both are counted from 0, but phones label their slots from 1
     override fun formatNonUsbChannelName(logicalSlotId: Int): String =
-        context.getString(R.string.channel_name_format_unpriv, logicalSlotId)
+        context.getString(R.string.channel_name_format_unpriv, logicalSlotId + 1)
 
     override fun formatNonUsbChannelNameWithSeId(
         logicalSlotId: Int,
         seId: EuiccChannel.SecureElementId
     ): String =
-        context.getString(R.string.channel_name_format_unpriv_se, logicalSlotId, seId.id)
+        context.getString(R.string.channel_name_format_unpriv_se, logicalSlotId + 1, seId.id + 1)
 }
