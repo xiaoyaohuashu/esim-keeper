@@ -30,17 +30,25 @@ class KeeperEditFragment : BaseMaterialDialogFragment() {
 
         private const val FIELD_ICCID = "iccid"
         private const val FIELD_DEFAULT_NAME = "defaultName"
-        private const val FIELD_LOCK_ICCID = "lockIccid"
+        private const val FIELD_CARD_ICCID = "cardIccid"
         private const val STATE_FILLED = "filled"
+
+        /** Sent after saving if the eSIM on the card has a different name, with the two fields below. */
+        const val RESULT_RENAME_ON_CARD = "renameOnCard"
+        const val RESULT_ICCID = "iccid"
+        const val RESULT_NAME = "name"
 
         private const val MIN_PASTED_LENGTH = 6
 
-        /** [iccid] is null for a new record. [lockIccid] is for when it was read from the card. */
-        fun newInstance(iccid: String?, defaultName: String, lockIccid: Boolean) = KeeperEditFragment().apply {
+        /**
+         * [iccid] is null for a new record. If the eSIM was read from the card, [cardIccid] is exactly
+         * what the card reported, and [defaultName] is its name there.
+         */
+        fun newInstance(iccid: String?, defaultName: String, cardIccid: String? = null) = KeeperEditFragment().apply {
             arguments = bundleOf(
                 FIELD_ICCID to iccid,
                 FIELD_DEFAULT_NAME to defaultName,
-                FIELD_LOCK_ICCID to lockIccid
+                FIELD_CARD_ICCID to cardIccid
             )
         }
     }
@@ -61,6 +69,9 @@ class KeeperEditFragment : BaseMaterialDialogFragment() {
 
     private val originalIccid
         get() = requireArguments().getString(FIELD_ICCID)
+
+    private val cardIccid
+        get() = requireArguments().getString(FIELD_CARD_ICCID)
 
     private val repository
         get() = requireContext().keeperRepository
@@ -102,7 +113,7 @@ class KeeperEditFragment : BaseMaterialDialogFragment() {
                 true
             }
         }
-        iccid.isEnabled = !requireArguments().getBoolean(FIELD_LOCK_ICCID)
+        iccid.isEnabled = cardIccid == null
         filled = savedInstanceState?.getBoolean(STATE_FILLED) ?: false
         expiry.doAfterTextChanged { showExpiry() }
         phone.doOnTextChanged { _, _, _, count -> onPhoneChanged(pasted = count >= MIN_PASTED_LENGTH) }
@@ -207,7 +218,17 @@ class KeeperEditFragment : BaseMaterialDialogFragment() {
                 else -> null
             }
         )
-        runAndDismiss(usesCalendar = record.expiry != null) { repository.upsert(originalIccid, record) }
+        runAndDismiss(usesCalendar = record.expiry != null) {
+            repository.upsert(originalIccid, record).also { renameOnCard(record.name.trim()) }
+        }
+    }
+
+    private fun renameOnCard(newName: String) {
+        val cardIccid = cardIccid ?: return
+        if (newName == requireArguments().getString(FIELD_DEFAULT_NAME)) return
+        parentFragmentManager.setFragmentResult(
+            RESULT_RENAME_ON_CARD, bundleOf(RESULT_ICCID to cardIccid, RESULT_NAME to newName)
+        )
     }
 
     private fun confirmDelete() {

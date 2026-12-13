@@ -74,6 +74,8 @@
 
     <!-- Toast -->
     <string name="keeper_saved" translatable="false">已保存</string>
+    <string name="keeper_card_name_too_long" translatable="false">记录已保存，但名称太长，没有写进卡里</string>
+    <string name="keeper_card_name_failed" translatable="false">记录已保存，但名称没能写进卡里，可以再保存一次重试</string>
     <string name="keeper_saved_calendar_off" translatable="false">已保存，日历提醒未开启</string>
     <string name="keeper_saved_calendar_failed" translatable="false">已保存，日历写入失败，下次打开会重试</string>
     <string name="keeper_exported" translatable="false">已导出</string>

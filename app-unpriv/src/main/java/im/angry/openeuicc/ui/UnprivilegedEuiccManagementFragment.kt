@@ -24,9 +24,11 @@ import androidx.recyclerview.widget.RecyclerView
 import im.angry.easyeuicc.R
 import im.angry.openeuicc.core.EuiccChannel
 import im.angry.openeuicc.keeper.*
+import im.angry.openeuicc.service.EuiccChannelManagerService.Companion.waitDone
 import im.angry.openeuicc.util.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import net.typeblog.lpac_jni.LocalProfileAssistant
 import net.typeblog.lpac_jni.LocalProfileInfo
 import java.time.LocalDate
 import im.angry.openeuicc.common.R as CommonR
@@ -52,6 +54,34 @@ class UnprivilegedEuiccManagementFragment : EuiccManagementFragment() {
         requireContext().keeperRepository
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        childFragmentManager.setFragmentResultListener(KeeperEditFragment.RESULT_RENAME_ON_CARD, this) { _, result ->
+            renameOnCard(
+                result.getString(KeeperEditFragment.RESULT_ICCID)!!,
+                result.getString(KeeperEditFragment.RESULT_NAME)!!
+            )
+        }
+    }
+
+    /** Only changes the nickname. The record is already saved at this point, whether this works or not. */
+    private fun renameOnCard(iccid: String, name: String) {
+        val context = requireContext().applicationContext
+        lifecycleScope.launch {
+            ensureEuiccChannelManager()
+            euiccChannelManagerService.waitForForegroundTask()
+            val error = euiccChannelManagerService
+                .launchProfileRenameTask(slotId, portId, seId, iccid, name).stateFlow.waitDone()
+            val message = when (error) {
+                null -> null
+                is LocalProfileAssistant.ProfileNameTooLongException -> R.string.keeper_card_name_too_long
+                else -> R.string.keeper_card_name_failed
+            }
+            message?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+            onEuiccProfilesChanged()
+        }
+    }
+
     @SuppressLint("NotifyDataSetChanged")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -74,19 +104,22 @@ class UnprivilegedEuiccManagementFragment : EuiccManagementFragment() {
         val iccid = normalizeIccid(profile.iccid)
         bindKeeperCard(
             card, keeper.state.value, iccid, profile.providerName, LocalDate.now(),
-            onEdit = {
-                KeeperEditFragment.newInstance(iccid, profile.displayName, lockIccid = true)
-                    .show(childFragmentManager, KeeperEditFragment.TAG)
-            },
+            onEdit = { editRecord(profile) },
             onRenew = { requireActivity().confirmRenew(it) },
             onError = { startActivity(Intent(requireContext(), KeeperRecordsActivity::class.java)) }
         )
-        bindKeeperSwitch(card, profile.displayName, profile.isEnabled) { askToSwitch(profile) }
+        bindKeeperSwitch(card, profileName(profile), profile.isEnabled) { askToSwitch(profile) }
     }
+
+    override fun profileName(profile: LocalProfileInfo): String = keeper.state.value.nameOf(profile)
+
+    private fun editRecord(profile: LocalProfileInfo) =
+        KeeperEditFragment.newInstance(normalizeIccid(profile.iccid), profile.displayName, cardIccid = profile.iccid)
+            .show(childFragmentManager, KeeperEditFragment.TAG)
 
     private fun askToSwitch(profile: LocalProfileInfo) {
         requireContext().confirmSwitch(
-            profile.displayName, profile.isEnabled, enabledProfile?.displayName, canDisableActiveProfile
+            profileName(profile), profile.isEnabled, enabledProfile?.let { profileName(it) }, canDisableActiveProfile
         ) {
             // The fragment may be gone by now, e.g. because a USB reader was attached
             if (isAdded && !switchProfile(profile, !profile.isEnabled))
@@ -113,6 +146,13 @@ class UnprivilegedEuiccManagementFragment : EuiccManagementFragment() {
         super.populatePopupWithProfileActions(popup, profile)
         val delete = popup.menu.findItem(CommonR.id.delete)
         delete.isVisible = delete.isVisible && keeper.state.value.allowsDeleting(profile.iccid)
+
+        // The record has the name, and saving it renames the eSIM on the card as well
+        if (keeper.state.value.recordOf(profile.iccid) != null)
+            popup.menu.findItem(CommonR.id.rename).setOnMenuItemClickListener {
+                editRecord(profile)
+                true
+            }
 
         popup.menu.add(R.string.keeper_copy_iccid).setOnMenuItemClickListener {
             requireContext().getSystemService(ClipboardManager::class.java)!!

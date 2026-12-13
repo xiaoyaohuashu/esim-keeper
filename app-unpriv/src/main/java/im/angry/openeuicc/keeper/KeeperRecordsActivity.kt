@@ -149,7 +149,7 @@ class KeeperRecordsActivity : AppCompatActivity() {
     }
 
     private fun edit(record: KeeperRecord?) =
-        KeeperEditFragment.newInstance(record?.iccid, record?.name.orEmpty(), lockIccid = false)
+        KeeperEditFragment.newInstance(record?.iccid, record?.name.orEmpty())
             .show(supportFragmentManager, KeeperEditFragment.TAG)
 
     private fun confirm(messageId: Int, action: () -> Unit) = confirm(getString(messageId), action)

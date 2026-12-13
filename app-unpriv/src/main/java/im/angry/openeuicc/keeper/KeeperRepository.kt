@@ -14,6 +14,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import im.angry.openeuicc.OpenEuiccApplication
 import im.angry.openeuicc.di.UnprivilegedAppContainer
+import im.angry.openeuicc.util.displayName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import net.typeblog.lpac_jni.LocalProfileInfo
 import java.time.LocalDate
 
 internal val RECORDS = stringPreferencesKey("records")
@@ -57,11 +59,17 @@ sealed interface KeeperState {
     ) : KeeperState
 }
 
-/** Everything is protected by default, including profiles without a record and while records are unavailable. */
-fun KeeperState.allowsDeleting(iccid: String): Boolean {
-    val normalized = normalizeIccid(iccid) ?: return false
-    return this is KeeperState.Ready && records.find { it.iccid == normalized }?.deleteProtected == false
+/** Null as well while records are unavailable. */
+fun KeeperState.recordOf(iccid: String): KeeperRecord? {
+    val normalized = normalizeIccid(iccid) ?: return null
+    return (this as? KeeperState.Ready)?.records?.find { it.iccid == normalized }
 }
+
+/** There's only one name: the one in the record, or the one on the card if there's no record. */
+fun KeeperState.nameOf(profile: LocalProfileInfo): String = recordOf(profile.iccid)?.name ?: profile.displayName
+
+/** Everything is protected by default, including profiles without a record and while records are unavailable. */
+fun KeeperState.allowsDeleting(iccid: String): Boolean = recordOf(iccid)?.deleteProtected == false
 
 /** The records are saved in all of these cases; they only differ in what happened to the calendar. */
 enum class SaveResult { OK, CALENDAR_OFF, CALENDAR_FAILED }

@@ -15,6 +15,8 @@ import com.google.android.material.tabs.TabLayout
 import im.angry.easyeuicc.R
 import im.angry.openeuicc.UnprivilegedOpenEuiccApplication
 import kotlinx.coroutines.runBlocking
+import net.typeblog.lpac_jni.LocalProfileInfo
+import net.typeblog.lpac_jni.ProfileClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -48,7 +50,7 @@ class KeeperUiTest {
         val list = activity.requireViewById<RecyclerView>(R.id.keeper_list)
         await("empty message") { activity.requireViewById<View>(R.id.keeper_message).visibility == View.VISIBLE }
 
-        KeeperEditFragment.newInstance(null, "", lockIccid = false)
+        KeeperEditFragment.newInstance(null, "")
             .show(activity.supportFragmentManager, KeeperEditFragment.TAG)
         shadowOf(Looper.getMainLooper()).idle()
         val fragment = activity.supportFragmentManager.findFragmentByTag(KeeperEditFragment.TAG) as KeeperEditFragment
@@ -139,5 +141,50 @@ class KeeperUiTest {
         assertFalse(ready(record(ICCID_B, protected = false)).allowsDeleting(ICCID_A))
         assertFalse(ready(record(protected = false)).allowsDeleting(""))
         assertTrue(ready(record(protected = false)).allowsDeleting(ICCID_A))
+    }
+
+    @Test
+    fun `an eSIM has the name in its record, otherwise the one on the card`() {
+        fun profile(iccid: String) = LocalProfileInfo(
+            iccid = iccid, state = LocalProfileInfo.State.Disabled, name = "DITO_TEST_001", nickName = "",
+            providerName = "DITO", isdpAID = "", profileClass = ProfileClass.Operational
+        )
+        val state = KeeperState.Ready(listOf(record(name = "My DITO")), true, false)
+        assertEquals("My DITO", state.nameOf(profile(ICCID_A)))
+        assertEquals("My DITO", state.nameOf(profile(ICCID_A + "F")))
+        assertEquals("DITO_TEST_001", state.nameOf(profile(ICCID_B)))
+        assertEquals("DITO_TEST_001", KeeperState.Loading.nameOf(profile(ICCID_A)))
+        assertEquals("DITO_TEST_001", KeeperState.Error.nameOf(profile(ICCID_A)))
+    }
+
+    @Test
+    fun `saving only renames the eSIM on the card if it has a different name there`() {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(*KeeperCalendar.PERMISSIONS)
+        val activity = Robolectric.buildActivity(KeeperRecordsActivity::class.java).setup().get()
+        val manager = activity.supportFragmentManager
+        await("records") { activity.keeperRepository.state.value is KeeperState.Ready }
+        val renamed = mutableListOf<Pair<String?, String?>>()
+        manager.setFragmentResultListener(KeeperEditFragment.RESULT_RENAME_ON_CARD, activity) { _, result ->
+            renamed += result.getString(KeeperEditFragment.RESULT_ICCID) to
+                result.getString(KeeperEditFragment.RESULT_NAME)
+        }
+        fun save(iccid: String, cardIccid: String?, name: String) {
+            KeeperEditFragment.newInstance(iccid, "DITO_TEST_001", cardIccid).show(manager, KeeperEditFragment.TAG)
+            shadowOf(Looper.getMainLooper()).idle()
+            val view = manager.findFragmentByTag(KeeperEditFragment.TAG)!!.requireView()
+            val nameView = view.requireViewById<EditText>(R.id.keeper_name)
+            await("form filled") { nameView.text.isNotEmpty() }
+            nameView.setText(name)
+            view.requireViewById<Toolbar>(CommonR.id.toolbar).menu.performIdentifierAction(R.id.keeper_save, 0)
+            await("saved") { manager.findFragmentByTag(KeeperEditFragment.TAG) == null }
+        }
+        save(ICCID_A, ICCID_A + "F", "DITO_TEST_001")
+        save(ICCID_B, null, "other")
+        assertEquals(emptyList<Any>(), renamed)
+        save(ICCID_A, ICCID_A + "F", " My DITO ")
+        assertEquals(listOf(ICCID_A + "F" to "My DITO"), renamed)
+        // Still different on the card, e.g. because writing it failed: saving again tries again
+        save(ICCID_A, ICCID_A + "F", "My DITO")
+        assertEquals(2, renamed.size)
     }
 }

@@ -19,8 +19,8 @@ configure<ApplicationExtension> {
 
     defaultConfig {
         applicationId = "im.angry.esimkeeper"
-        versionCode = 20
-        versionName = "0.6.6"
+        versionCode = 22
+        versionName = "0.6.8"
         minSdk = 28
         targetSdk = 37
 

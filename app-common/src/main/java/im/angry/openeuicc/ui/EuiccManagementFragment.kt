@@ -328,6 +328,9 @@ open class EuiccManagementFragment : Fragment(), EuiccProfilesChangedListener,
     /** Allows subclasses to show additional content below a profile. [extra] is hidden by default. */
     protected open fun onProfileRowBound(extra: ViewGroup, profile: LocalProfileInfo) {}
 
+    /** The name shown to the user wherever this screen mentions [profile]. */
+    protected open fun profileName(profile: LocalProfileInfo): String = profile.displayName
+
     sealed class ViewHolder(root: View) : RecyclerView.ViewHolder(root) {
         enum class Type(val value: Int) {
             PROFILE(0),
@@ -396,7 +399,7 @@ open class EuiccManagementFragment : Fragment(), EuiccProfilesChangedListener,
 
         fun setProfile(profile: LocalProfileInfo) {
             this.profile = profile
-            name.text = profile.displayName
+            name.text = profileName(profile)
 
             state.setText(
                 if (profile.isEnabled) {
@@ -480,7 +483,7 @@ open class EuiccManagementFragment : Fragment(), EuiccProfilesChangedListener,
                         portId,
                         seId,
                         profile.iccid,
-                        profile.displayName
+                        profileName(profile)
                     )
                         .show(childFragmentManager, ProfileDeleteFragment.TAG)
                     true
